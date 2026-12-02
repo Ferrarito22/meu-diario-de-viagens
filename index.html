@@ -1149,16 +1149,12 @@
         return `<div class="passport-stamp" style="--stamp-color: ${s.color}; transform: rotate(${rot}deg); background-image: ${bgImages};"><div class="stamp-top"><span class="stamp-type">${s.badge}</span></div><div class="stamp-bottom"><span class="stamp-country">${s.name}</span><span class="stamp-meta">📍 ${s.landmark}</span><span class="stamp-meta" style="color: #fbbf24; font-weight: 700;">🗓️ ${s.year} • CÓD: ${s.code}</span></div></div>`;
       }).join('');
     }
-    function renderBadges(countriesCount, brStatesCount, usStatesCount, europeCount, asiaCount) {
+    function renderBadges(uniqueBrCount, brPercent, uniqueCountriesCount, worldPercent, continents) {
       const badges = [
-        { icon: '🎒', title: 'Primeiro Passo', desc: 'Saiu do estado de origem', unlocked: brStatesCount > 1 || countriesCount > 1 },
-        { icon: '🇧🇷', title: 'Explorador Nacional', desc: 'Visitou 5+ estados do Brasil', unlocked: brStatesCount >= 5 },
-        { icon: '✈️', title: 'Passaporte Internacional', desc: 'Visitou 3+ países', unlocked: countriesCount >= 3 },
-        { icon: '🏰', title: 'Mochileiro Europeu', desc: 'Visitou 3+ países na Europa', unlocked: europeCount >= 3 },
-        { icon: '⛩️', title: 'Desbravador Asiático', desc: 'Visitou 1+ país na Ásia', unlocked: asiaCount >= 1 },
-        { icon: '🗽', title: 'Sonho Americano', desc: 'Visitou 3+ estados nos EUA', unlocked: usStatesCount >= 3 },
-        { icon: '🌍', title: 'Cidadão do Mundo', desc: 'Visitou 10+ países', unlocked: countriesCount >= 10 },
-        { icon: '👑', title: 'Lenda Nômade', desc: 'Visitou 25+ países', unlocked: countriesCount >= 25 }
+        { icon: '🏠', title: 'Base Carioca', desc: 'Residência no RJ ativa', unlocked: true },
+        { icon: '🇧🇷', title: 'Explorador Nacional', desc: `>50% dos estados BR (${uniqueBrCount}/27)`, unlocked: brPercent > 50 },
+        { icon: '🌐', title: 'Desbravador Global', desc: `25% dos países (${uniqueCountriesCount}/195)`, unlocked: worldPercent >= 25 },
+        { icon: '🌍', title: 'Todos os Continentes', desc: `5 continentes (${continents.size}/5)`, unlocked: continents.size >= 5 }
       ];
       document.getElementById('badgesContainer').innerHTML = badges.map(b => `<div class="badge-item ${b.unlocked ? 'unlocked' : ''}"><span class="badge-icon">${b.icon}</span><span class="badge-title">${b.title}</span><span class="badge-desc">${b.desc}</span></div>`).join('');
     }
@@ -1173,7 +1169,8 @@
       // Brasil
       const uniqueBrStates = new Set(completedOnly.filter(d => d.region === 'Brasil').map(d => 'BR-' + d.code.toUpperCase().replace('BR-', '')));
       uniqueBrStates.add(HOME_STATE_BR);
-      document.getElementById('stat-brazil').innerText = ((uniqueBrStates.size / totalBRStates) * 100).toFixed(1) + '%';
+      const brPercent = (uniqueBrStates.size / totalBRStates) * 100;
+      document.getElementById('stat-brazil').innerText = brPercent.toFixed(1) + '%';
       document.getElementById('stat-brazil-count').innerText = `${uniqueBrStates.size} / ${totalBRStates}`;
 
       // EUA
@@ -1228,7 +1225,14 @@
       document.getElementById('stat-oceania').innerText = ((oceaniaCount / totalOceania) * 100).toFixed(1) + '%';
       document.getElementById('stat-oceania-count').innerText = `${oceaniaCount} / ${totalOceania}`;
 
-      renderBadges(uniqueVisitedCountries.size, uniqueBrStates.size, uniqueUsStates.size, europeCount, asiaCount);
+      // Continentes visitados (5 continentes habitados)
+      const continents = new Set(['Americas']);
+      if (europeCount > 0) continents.add('Europa');
+      if (asiaCount > 0) continents.add('Asia');
+      if (africaCount > 0) continents.add('Africa');
+      if (oceaniaCount > 0) continents.add('Oceania');
+
+      renderBadges(uniqueBrStates.size, brPercent, uniqueVisitedCountries.size, visitedWorldPct, continents);
 
       publicList.innerHTML += `<div class="trip-item" style="border-color: rgba(59, 130, 246, 0.4);"><div style="display:flex; justify-content:space-between; align-items:center;"><strong style="color: #60a5fa; font-size: 0.95rem;">🏠 Brasil (Rio de Janeiro)</strong><span style="font-size: 0.72rem; background: rgba(59, 130, 246, 0.15); color: #60a5fa; padding: 3px 8px; border-radius: 6px; font-weight:600;">Residência Base</span></div></div>`;
 
